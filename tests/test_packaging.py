@@ -401,7 +401,7 @@ class TestChangeReport(unittest.TestCase):
                              .split("7. **Export.**", 1)[0].split())
 
     def test_names_the_server_columns(self):
-        for column in ("_status", "filled", "no_answer", "identity_check_address_verdict",
+        for column in ("filled_by_column", "no_answer", "identity_check_address_verdict",
                        "address_check_verdict", "address_check_checked_address"):
             with self.subTest(column=column):
                 self.assertIn(column, self.step)
@@ -419,7 +419,40 @@ class TestChangeReport(unittest.TestCase):
         # already there, so "filled" alone does not mean "changed".
         workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
         self.assertRegex(workflow, r'(?i)before a `rows="all"` (fill|refresh)[^.]*, read .*`places_rows`')
-        self.assertRegex(self.step, r"(?i)compare .*values you read before")
+        self.assertRegex(self.step, r"(?i)compare each value with the one you read before")
+
+    def test_counts_cover_the_whole_list(self):
+        # Eng Lead 01a29038: places_rows returns one page (20 rows by default,
+        # 200 at most), so counts come from the run's totals or server-side
+        # filters, and any row-by-row count follows cursor to the end.
+        for phrase in ("filled_by_column", "cells_unanswered", '"op": "filled"',
+                       '"op": "not_filled"', "`cursor`", "`limit=200`"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.step)
+        self.assertRegex(self.step, r"(?i)never report one page's count")
+        self.assertRegex(self.step, r"(?i)how many rows .*covers")
+
+    def test_never_filters_on_unfilterable_columns(self):
+        # A row_filter on <field>_status or a check column matches 0 rows
+        # (live check on the Task 0 list), so the skill must say not to.
+        self.assertRegex(self.step, r"(?i)filter only on the list's own columns")
+        self.assertRegex(self.step, r"(?i)`<field>_status` or a check column, matches nothing")
+
+    def test_check_results_beyond_the_preview_point_to_the_export(self):
+        # places_rows carries no check verdicts; the run's preview shows the
+        # first 20 rows and the export has every row (Eng Lead 01a29038).
+        self.assertRegex(self.step, r"(?i)first 20 rows")
+        self.assertRegex(self.step, r"(?i)export has every row's result")
+        self.assertRegex(self.step, r"(?i)never estimate the rest")
+
+    def test_closures_are_counted_on_the_server(self):
+        self.assertIn('"business_status", "op": "contains", "value": "closed"', self.step)
+
+    def test_refresh_read_pages_through_the_list(self):
+        workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
+        step4 = workflow.split("4. **Fill what is missing.**", 1)[1].split("5. **", 1)[0]
+        self.assertIn("`cursor`", step4)
+        self.assertIn("`limit=200`", step4)
 
     def test_closed_comes_from_business_status(self):
         workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
