@@ -23,6 +23,7 @@
     "crm-enrichment",
     "local-business"
   ],
+  "icon": "./.claude-plugin/icon.png",
   "skills": [
     "./skills/local-business-data"
   ],

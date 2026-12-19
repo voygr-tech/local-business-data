@@ -246,5 +246,151 @@ class TestWorkflow(unittest.TestCase):
             self.assertIsNone(re.search(r"\b\d+ credits?\b", section(self.text, name)))
 
 
+# Text 2 (VOYG-1438, 01a28fd3): only where comparisons are allowed (README),
+# never in Claude, ChatGPT or Copilot listing text.
+TEXT_2 = ("AI chatbots guess. Even the best one recommends a business that is made up, "
+          "closed or in the wrong place about 8% of the time, and none reliably catch "
+          "closures (VOYGR's test of ChatGPT, Claude, Gemini and Perplexity, "
+          "voygr.tech/report). Local Business Data checks every business on your list, "
+          "fills in missing phones, websites, hours and owners, and you pay only for the "
+          "fields you fill.")
+ALLOWED_TOOLS = ("places_upload_link", "places_upload", "places_lists", "places_rows",
+                 "places_fields", "places_fill", "places_check", "places_status",
+                 "places_export")
+DIRECTORY = ROOT / "claude-directory"
+DISCLOSURES = ("publicly available sources", "legitimate interest", "support@voygr.tech",
+               "third-party AI models", "currently run by")
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
+def directory_skill_from_main():
+    """The main skill without the OpenClaw metadata and the ClawHub connect steps."""
+    text = SKILL.read_text()
+    text = re.sub(r"\n  openclaw:\n(?:    .*\n)+", "\n", text)
+    return re.sub(r"## Connect without the plugin\n.*?(?=## )", "", text, flags=re.S)
+
+
+class TestReadmes(unittest.TestCase):
+    def setUp(self):
+        self.root = (ROOT / "README.md").read_text()
+        self.plugin = (PLUGIN / "README.md").read_text()
+
+    def test_root_readme_opens_with_text_2(self):
+        self.assertTrue(self.root.startswith(f"# {DISPLAY_NAME}\n\n"))
+        self.assertIn(TEXT_2, flat(self.root.split("## ", 1)[0]))
+
+    def test_text_2_stays_out_of_listing_text(self):
+        for path in [*PLUGIN.rglob("*"), *DIRECTORY.rglob("*")]:
+            if path.is_file() and path.suffix in (".md", ".json"):
+                with self.subTest(path=str(path.relative_to(ROOT))):
+                    self.assertNotIn("chatbots guess", flat(path.read_text()))
+                    self.assertNotIn("ChatGPT", path.read_text())
+
+    def test_root_readme_has_tools_table(self):
+        tools = section(self.root, "## Tools")
+        for tool in ALLOWED_TOOLS:
+            with self.subTest(tool=tool):
+                self.assertIn(f"`{tool}`", tools)
+
+    def test_root_readme_install_lines(self):
+        for line in ("/plugin marketplace add voygr-tech/local-business-data",
+                     "/plugin install local-business-data@voygr-data",
+                     "codex plugin marketplace add voygr-tech/local-business-data",
+                     "codex plugin add local-business-data@voygr-data",
+                     "gemini extensions install https://github.com/voygr-tech/local-business-data"):
+            with self.subTest(line=line):
+                self.assertIn(line, self.root)
+        self.assertIn("https://voygr.tech/privacy-policy/", self.root)
+        self.assertIn("support@voygr.tech", self.root)
+
+    def test_plugin_readme_disclosures(self):
+        self.assertTrue(self.plugin.startswith(f"# {DISPLAY_NAME}\n"))
+        for item in (*DISCLOSURES, "privacy-policy"):
+            with self.subTest(item=item):
+                self.assertIn(item, self.plugin)
+
+    def test_readmes_have_no_credit_numbers(self):
+        for text in (self.root, self.plugin):
+            self.assertIsNone(re.search(r"\b\d+ credits?\b", text))
+
+
+class TestIcons(unittest.TestCase):
+    def test_plugin_icon(self):
+        m = manifest()
+        icon = PLUGIN / m["icon"]
+        data = icon.read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        self.assertEqual(width, height)
+        self.assertTrue(512 <= width <= 2048)
+        self.assertLess(len(data), 2 * 1024 * 1024)
+
+    def test_openai_yaml_has_only_icon_keys(self):
+        skill_dir = SKILL.parent
+        lines = [l for l in (skill_dir / "agents/openai.yaml").read_text().splitlines() if l.strip()]
+        self.assertEqual(lines[0], "interface:")
+        keys = {}
+        for line in lines[1:]:
+            match = re.fullmatch(r'  (\w+): "\./([^"]+)"', line)
+            self.assertIsNotNone(match, line)
+            keys[match.group(1)] = match.group(2)
+        self.assertEqual(set(keys), {"icon_small", "icon_large"})
+        for rel in keys.values():
+            data = (skill_dir / rel).read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertLessEqual(len(data), 512 * 1024)  # ClawHub's icon limit
+
+
+class TestClaudeDirectory(unittest.TestCase):
+    """claude-directory/ is the folder submitted to Claude's plugin directory: its
+    text carries no web addresses or commands (PlaceCall 6.5.6 was refused for
+    them, VOYG-1312). Links live only in plugin.json's link fields."""
+
+    def test_skill_matches_main_skill(self):
+        self.assertEqual((DIRECTORY / "skills/local-business-data/SKILL.md").read_text(),
+                         directory_skill_from_main(),
+                         "regenerate claude-directory's SKILL.md from the main skill")
+
+    def test_manifest_matches_main_manifest(self):
+        self.assertEqual(json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text()),
+                         manifest())
+
+    def test_text_has_no_web_addresses_or_commands(self):
+        address = re.compile(r"https?://|www\.|\b[\w-]+\.(?:tech|com|dev|io|net|org)\b")
+        command = re.compile(r"(?<![\w`])/(?:mcp|plugin)\b|\binstall|\bnpm\b|\bcurl\b|```",
+                             re.IGNORECASE)
+        files = list(DIRECTORY.rglob("*.md"))
+        self.assertEqual(len(files), 3)
+        for path in files:
+            text = path.read_text().replace("support@voygr.tech", "")
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(address.search(text))
+                self.assertIsNone(command.search(text))
+
+    def test_readme_keeps_disclosures(self):
+        readme = (DIRECTORY / "README.md").read_text()
+        self.assertTrue(readme.startswith(f"# {DISPLAY_NAME}\n"))
+        for item in (*DISCLOSURES, "privacy policy"):
+            with self.subTest(item=item):
+                self.assertIn(item, readme)
+
+    def test_icon_and_license(self):
+        self.assertTrue((DIRECTORY / manifest()["icon"]).is_file())
+        self.assertTrue((DIRECTORY / "LICENSE.md").is_file())
+
+
+class TestRepoFiles(unittest.TestCase):
+    def test_only_the_two_skill_files(self):
+        import subprocess
+        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True,
+                                 text=True, check=True).stdout.splitlines()
+        skills = {r for r in tracked if Path(r).name == "SKILL.md"}
+        self.assertEqual(skills, {str(SKILL.relative_to(ROOT)),
+                                  "claude-directory/skills/local-business-data/SKILL.md"})
+
+
 if __name__ == "__main__":
     unittest.main()

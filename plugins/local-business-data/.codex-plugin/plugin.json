@@ -40,7 +40,9 @@
       "Fill in the missing phone numbers and websites on my business list.",
       "Check which businesses on my list have closed or moved, and show me what changed.",
       "Add opening hours and owner names to my list of restaurants, then export it as CSV."
-    ]
+    ],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
   },
   "mcpServers": {
     "places": {
