@@ -358,6 +358,14 @@ class TestClaudeDirectory(unittest.TestCase):
         self.assertEqual(json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text()),
                          manifest())
 
+    def test_listing_shows_the_approved_name(self):
+        # The directory portal shows displayName, or "Local Business Data"
+        # without it; the approved name keeps "VOYGR:" (Yarik, 01a28b40).
+        for path in (DIRECTORY / ".claude-plugin/plugin.json",
+                     ROOT / "plugins/local-business-data/.claude-plugin/plugin.json"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertEqual(json.loads(path.read_text())["displayName"], DISPLAY_NAME)
+
     def test_text_has_no_web_addresses_or_commands(self):
         address = re.compile(r"https?://|www\.|\b[\w-]+\.(?:tech|com|dev|io|net|org)\b")
         command = re.compile(r"(?<![\w`])/(?:mcp|plugin)\b|\binstall|\bnpm\b|\bcurl\b|```",
