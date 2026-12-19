@@ -50,8 +50,10 @@ environment variables. Do not call the VOYGR HTTP API directly.
    `fields` and `rows="empty_only"`, so only empty cells are filled and the
    user's own values stay as they are. Fill every row with `rows="all"` only
    when the user asks to replace or refresh existing values; before the
-   quote, say that it will replace the values they already have. Follow
-   Spending credits for the confirmation.
+   quote, say that it will replace the values they already have. Before a
+   `rows="all"` fill replaces values, read the chosen fields with `places_rows` (free) so the
+   report can tell new values from unchanged ones. Follow Spending credits
+   for the confirmation.
 5. **Check each business.** Call `places_check` with `checks` (`identity`
    checks the business name and trading address; `address` and
    `registered_address` check one address each) on all rows, or on the
@@ -61,7 +63,9 @@ environment variables. Do not call the VOYGR HTTP API directly.
    `job_ids` while still running, call `places_status` with them until they
    finish; it gives the final count and charge. Then read the results with
    `places_rows`. Each filled field has a `<field>_status` column: report per
-   field how many cells are `filled` and how many came back `no_answer`. For
+   field how many cells are `filled` and how many came back `no_answer`. After a
+   `rows="all"` refresh replaces values, compare each `filled` cell with the values you read
+   before: report how many changed and how many came back the same. For
    checks, report the rows whose `identity_check_address_verdict` is
    `corrected` or `unresolved`, or whose `address_check_verdict` does not
    confirm the address. A corrected address replaces the one in the list; the

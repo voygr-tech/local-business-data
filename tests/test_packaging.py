@@ -414,6 +414,13 @@ class TestChangeReport(unittest.TestCase):
     def test_counts_unchanged_rows(self):
         self.assertRegex(self.step, r"(?i)how many rows .*unchanged")
 
+    def test_refresh_compares_old_and_new_values(self):
+        # Greptile P2 on PR #1: with rows="all" a lookup can return the value
+        # already there, so "filled" alone does not mean "changed".
+        workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
+        self.assertRegex(workflow, r'(?i)before a `rows="all"` (fill|refresh)[^.]*, read .*`places_rows`')
+        self.assertRegex(self.step, r"(?i)compare .*values you read before")
+
     def test_closed_comes_from_business_status(self):
         workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
         self.assertIn("business_status", workflow)
