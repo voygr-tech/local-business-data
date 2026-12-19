@@ -76,14 +76,16 @@ environment variables. Do not call the VOYGR HTTP API directly.
    - **Per field.** Before the fill, count each chosen field's empty rows:
      call `places_rows` with `limit=1` and `row_filter` `{"and": [{"field":
      "phone", "op": "not_filled"}]}`, and read the matched total from its
-     summary. Count again when the run has finished. The drop is what this
-     run filled in that field. Filter only on the list's own columns: a
+     summary. Count again the same way when the run has finished, and report
+     each field's drop: the drop is what this run filled in that field. Filter only on the list's own columns: a
      filter on any other name, such as `<field>_status` or a check column,
      matches nothing.
    - **Closures.** Count exact values on the server: `{"field":
      "business_status", "op": "in", "value": ["temporarily_closed"]}`, then
      the same with `["permanently_closed"]`. Report temporarily and
-     permanently closed separately.
+     permanently closed separately. Count closures only when
+     `business_status` was one of the fields filled; otherwise say closures
+     were not checked, because a filter on a column the list lacks reads 0.
    - **Checks.** The `places_check` and `places_status` answers show each
      row's check result in the server's words, such as "name confirmed,
      address corrected", for the first 20 rows. For a longer list, report

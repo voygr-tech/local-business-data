@@ -452,6 +452,17 @@ class TestChangeReport(unittest.TestCase):
         self.assertRegex(self.step, r"(?i)export has every row's result")
         self.assertRegex(self.step, r"(?i)never estimate the rest")
 
+    def test_closures_only_when_business_status_was_filled(self):
+        # Eng Lead 01a29041: a filter on a missing column reads 0, so "0
+        # closed" would be reported when nothing was checked.
+        self.assertRegex(self.step, r"(?i)count closures only when\s+`business_status` was one of the fields filled")
+        self.assertRegex(self.step, r"(?i)closures\s+were not checked")
+
+    def test_reports_each_fields_drop_after_the_run(self):
+        # Live plugin run, Dec 19: the model took the "before" counts but not
+        # the "after" ones.
+        self.assertRegex(self.step, r"(?i)count again the same way when the run has finished, and report\s+each field's drop")
+
     def test_closures_are_counted_on_the_server(self):
         # Exact values the fill writes (live run: "open"; places code:
         # temporarily_closed, permanently_closed), never a substring.
