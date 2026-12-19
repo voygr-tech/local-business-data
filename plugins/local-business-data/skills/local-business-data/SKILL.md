@@ -71,8 +71,10 @@ browser when the host asks, and the tools appear. No API key is needed.
    quote, say that it will replace the values they already have. Before a
    `rows="all"` fill replaces values, read the chosen fields for every row
    with `places_rows` (free): pass `limit=200` and follow `cursor` until it
-   runs out, so the report can tell new values from unchanged ones. Follow Spending credits
-   for the confirmation.
+   runs out, so the report can tell new values from unchanged ones. Before
+   any fill, count each chosen field's empty rows as step 6 says, so the
+   report can show what this run filled. Follow Spending credits for the
+   confirmation.
 5. **Check each business.** Call `places_check` with `checks` (`identity`
    checks the business name and trading address; `address` and
    `registered_address` check one address each) on all rows, or on the
@@ -83,17 +85,23 @@ browser when the host asks, and the tools appear. No API key is needed.
    finish; it gives the final count and charge. `places_rows` returns one
    page of rows at a time, so never report one page's count as the list's.
    Count like this:
-   - **Fills.** Use the run's own totals from the final `places_fill` or
-     `places_status` answer: `filled_by_column` per field,
-     `cells_unanswered` for cells looked up where nothing was found
-     (`no_answer`), and `cells_failed`.
-   - **The whole list.** For rows that have or lack a value, call
-     `places_rows` with `row_filter` `{"and": [{"field": "phone", "op":
-     "filled"}]}` or `"op": "not_filled"`, and report the matched total from
-     its summary. Count closures the same way, with `{"field":
-     "business_status", "op": "contains", "value": "closed"}`. Filter only on
-     the list's own columns: a filter on any other name, such as
-     `<field>_status` or a check column, matches nothing.
+   - **Fills.** From the final `places_fill` or `places_status` answer,
+     report the run's totals for all its fields together: `cells_filled`,
+     `cells_unanswered` (looked up, nothing found: `no_answer`) and `cells_failed`. If
+     the answer lacks one of them, say so rather than working it out.
+     `filled_by_column` is how many rows have a value in each column now,
+     the user's own values included; never call it what this run filled.
+   - **Per field.** Before the fill, count each chosen field's empty rows:
+     call `places_rows` with `limit=1` and `row_filter` `{"and": [{"field":
+     "phone", "op": "not_filled"}]}`, and read the matched total from its
+     summary. Count again when the run has finished. The drop is what this
+     run filled in that field. Filter only on the list's own columns: a
+     filter on any other name, such as `<field>_status` or a check column,
+     matches nothing.
+   - **Closures.** Count exact values on the server: `{"field":
+     "business_status", "op": "in", "value": ["temporarily_closed"]}`, then
+     the same with `["permanently_closed"]`. Report temporarily and
+     permanently closed separately.
    - **Checks.** The `places_check` and `places_status` answers show each
      row's check result in the server's words, such as "name confirmed,
      address corrected", for the first 20 rows. For a longer list, report

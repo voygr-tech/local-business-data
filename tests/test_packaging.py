@@ -422,15 +422,22 @@ class TestChangeReport(unittest.TestCase):
         self.assertRegex(self.step, r"(?i)compare each value with the one you read before")
 
     def test_counts_cover_the_whole_list(self):
-        # Eng Lead 01a29038: places_rows returns one page (20 rows by default,
-        # 200 at most), so counts come from the run's totals or server-side
-        # filters, and any row-by-row count follows cursor to the end.
-        for phrase in ("filled_by_column", "cells_unanswered", '"op": "filled"',
-                       '"op": "not_filled"', "`cursor`", "`limit=200`"):
+        # Eng Lead 01a29038 and 01a2903d: places_rows returns one page, and
+        # filled_by_column counts every value in a column, the user's own
+        # included. Run totals come from cells_*; per-field fills from the
+        # drop in not_filled matches; row-by-row reads follow cursor.
+        for phrase in ("cells_filled", "cells_unanswered", "cells_failed",
+                       '"op": "not_filled"', "`cursor`", "`limit=200`", "`limit=1`"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.step)
+        self.assertRegex(self.step, r"(?i)the drop is what this run filled")
         self.assertRegex(self.step, r"(?i)never report one page's count")
         self.assertRegex(self.step, r"(?i)how many rows .*covers")
+
+    def test_filled_by_column_is_never_called_the_runs_fills(self):
+        self.assertRegex(self.step, r"(?i)`filled_by_column` is how many rows have a value")
+        self.assertRegex(self.step, r"(?i)never call it what this run filled")
+        self.assertNotRegex(self.step, r"(?i)`filled_by_column` per field")
 
     def test_never_filters_on_unfilterable_columns(self):
         # A row_filter on <field>_status or a check column matches 0 rows
@@ -446,7 +453,13 @@ class TestChangeReport(unittest.TestCase):
         self.assertRegex(self.step, r"(?i)never estimate the rest")
 
     def test_closures_are_counted_on_the_server(self):
-        self.assertIn('"business_status", "op": "contains", "value": "closed"', self.step)
+        # Exact values the fill writes (live run: "open"; places code:
+        # temporarily_closed, permanently_closed), never a substring.
+        for value in ('"op": "in", "value": ["temporarily_closed"]', '["permanently_closed"]'):
+            with self.subTest(value=value):
+                self.assertIn(value, self.step)
+        self.assertNotIn('"op": "contains"', self.step)
+        self.assertRegex(self.step, r"(?i)temporarily and\s+permanently closed separately")
 
     def test_refresh_read_pages_through_the_list(self):
         workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
