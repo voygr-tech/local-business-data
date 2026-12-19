@@ -156,5 +156,95 @@ class TestManifests(unittest.TestCase):
                 self.assertIsNone(pattern.search(path.read_text()))
 
 
+FORBIDDEN_TOOLS = ("places_find", "places_areas", "places_categories", "places_count",
+                   "places_extend", "places_push")
+
+
+def frontmatter():
+    import yaml
+    return yaml.safe_load(SKILL.read_text().split("\n---\n", 1)[0].removeprefix("---\n"))
+
+
+class TestWorkflow(unittest.TestCase):
+    """The skill's behaviour, from design revision 2 (VOYG-1438, 01a28bf0)."""
+
+    def setUp(self):
+        self.text = SKILL.read_text()
+        self.workflow = section(self.text, "## Workflow")
+        self.spend = section(self.text, "## Spending credits")
+
+    def test_skill_never_names_search_or_import_tools(self):
+        for tool in FORBIDDEN_TOOLS:
+            with self.subTest(tool=tool):
+                self.assertNotIn(tool, self.text)
+
+    def test_workflow_uses_the_list_tools(self):
+        for tool in ("places_upload_link", "places_upload", "places_lists", "places_rows",
+                     "places_fields", "places_fill", "places_check", "places_status",
+                     "places_export"):
+            with self.subTest(tool=tool):
+                self.assertIn(tool, self.workflow)
+
+    def test_fill_uses_empty_only_by_default(self):
+        self.assertIn('rows="empty_only"', self.workflow)
+        flat = " ".join(self.text.split())
+        sentences = [s for s in re.split(r"(?<=[.;])\s", flat) if 'rows="all"' in s]
+        self.assertTrue(sentences)
+        for sentence in sentences:
+            with self.subTest(sentence=sentence):
+                self.assertRegex(sentence, r"replac")
+
+    def test_check_never_uses_empty_only(self):
+        step = self.workflow.split("places_check", 1)[1]
+        self.assertIn("identity", step)
+        self.assertNotIn('places_check` with `rows="empty_only"', self.workflow)
+
+    def test_paid_calls_confirm_with_server_quote(self):
+        for item in ("needs_confirmation", "confirm_token", "word for word",
+                     "places_fill", "places_check"):
+            with self.subTest(item=item):
+                self.assertIn(item, self.spend)
+        self.assertRegex(self.spend, r"(?i)declin|says no")
+        self.assertRegex(self.spend, r"(?i)never .*(estimate|quote) .*yourself|never work out")
+
+    def test_column_mapping_before_paid_calls(self):
+        self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
+        self.assertRegex(self.workflow[:self.workflow.index("places_fill")], r"(?i)confirm")
+
+    def test_refresh_everything_is_said_back(self):
+        # Review Focus 2: replacing values only on an explicit ask, said back first.
+        self.assertRegex(" ".join(self.workflow.split()), r"(?i)replace.*say that it will replace")
+
+    def test_no_api_key(self):
+        self.assertIsNone(re.search(r"VOYGR_API_KEY|X-API-Key|\$[A-Z_]{3,}", self.text))
+        self.assertRegex(section(self.text, "## Sign in"), r"(?i)do not ask .*api key")
+
+    def test_connect_without_plugin(self):
+        body = section(self.text, "## Connect without the plugin")
+        for item in (MCP_URL, "Streamable HTTP", "places", "OpenClaw", "browser"):
+            with self.subTest(item=item):
+                self.assertIn(item, body)
+
+    def test_frontmatter(self):
+        fm = frontmatter()
+        self.assertEqual(fm["name"], "local-business-data")
+        self.assertTrue(fm["description"].startswith("Enrich your own list of businesses"))
+        self.assertIn("data enrichment", fm["description"])
+        self.assertIn("Use when", fm["description"])
+        self.assertLessEqual(len(fm["description"]), 1024)
+        self.assertEqual(fm["metadata"]["version"], VERSION)
+        oc = fm["metadata"]["openclaw"]
+        self.assertEqual(oc["homepage"], REPO_URL)
+        for tag in ("data-enrichment", "enrich", "verify-address"):
+            self.assertIn(tag, oc["tags"])
+        for field in ("requires", "primaryEnv", "envVars"):
+            self.assertNotIn(field, oc)
+
+    def test_skill_has_no_credit_numbers(self):
+        # Prices come only from the server's quote (design fix 3).
+        for name in ("## Spending credits", "## Workflow"):
+            self.assertIsNone(re.search(r"\b\d+ credits?\b", section(self.text, name)))
+
+
 if __name__ == "__main__":
     unittest.main()
