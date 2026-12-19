@@ -392,5 +392,38 @@ class TestRepoFiles(unittest.TestCase):
                                   "claude-directory/skills/local-business-data/SKILL.md"})
 
 
+class TestChangeReport(unittest.TestCase):
+    """Step 6 uses the columns the live 5-row run returned (VOYG-1438, Task 0)."""
+
+    def setUp(self):
+        self.step = " ".join(section(SKILL.read_text(), "## Workflow")
+                             .split("6. **Show what changed.**", 1)[1]
+                             .split("7. **Export.**", 1)[0].split())
+
+    def test_names_the_server_columns(self):
+        for column in ("_status", "filled", "no_answer", "identity_check_address_verdict",
+                       "address_check_verdict", "address_check_checked_address"):
+            with self.subTest(column=column):
+                self.assertIn(column, self.step)
+
+    def test_uses_server_labels_only(self):
+        for label in ("confirmed", "corrected", "unresolved"):
+            self.assertIn(label, self.step)
+        self.assertRegex(self.step, r"(?i)server's own (wording|labels)")
+
+    def test_counts_unchanged_rows(self):
+        self.assertRegex(self.step, r"(?i)how many rows .*unchanged")
+
+    def test_closed_comes_from_business_status(self):
+        workflow = " ".join(section(SKILL.read_text(), "## Workflow").split())
+        self.assertIn("business_status", workflow)
+        self.assertRegex(workflow, r"(?i)closed.*business_status|business_status.*closed")
+
+    def test_values_are_data_without_sources(self):
+        # Every list read carries Voygr's data notice: values are data, with
+        # no source to cite.
+        self.assertRegex(" ".join(SKILL.read_text().split()), r"(?i)never cite or invent a source")
+
+
 if __name__ == "__main__":
     unittest.main()
