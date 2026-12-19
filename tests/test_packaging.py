@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MCP_URL = "https://api.voygr.tech/places/mcp"
 REPO_URL = "https://github.com/voygr-tech/local-business-data"
 DISPLAY_NAME = "VOYGR: Local Business Data"
+DIRECTORY_TAGLINE = "Location Data Enrichment and Intelligence"
 SHORT_DESCRIPTION = "Location Data Enrichment"
 VERSION = "0.1.0"
 # Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
@@ -355,8 +356,17 @@ class TestClaudeDirectory(unittest.TestCase):
                          "regenerate claude-directory's SKILL.md from the main skill")
 
     def test_manifest_matches_main_manifest(self):
-        self.assertEqual(json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text()),
-                         manifest())
+        # Only the description differs: the directory shows it as the
+        # listing's tagline (VOYG-1438 naming table; Eng Lead 01a2908f).
+        directory = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())
+        main = manifest()
+        self.assertEqual({k: v for k, v in directory.items() if k != "description"},
+                         {k: v for k, v in main.items() if k != "description"})
+
+    def test_listing_tagline(self):
+        directory = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(directory["description"], DIRECTORY_TAGLINE)
+        self.assertLessEqual(len(DIRECTORY_TAGLINE), 200)
 
     def test_listing_shows_the_approved_name(self):
         # The directory portal shows displayName, or "Local Business Data"

@@ -1,7 +1,7 @@
 {
   "name": "local-business-data",
   "displayName": "VOYGR: Local Business Data",
-  "description": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
+  "description": "Location Data Enrichment and Intelligence",
   "version": "0.1.0",
   "author": {
     "name": "VOYGR",
