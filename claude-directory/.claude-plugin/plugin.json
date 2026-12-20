@@ -1,0 +1,37 @@
+{
+  "name": "local-business-data",
+  "displayName": "VOYGR: Local Business Data",
+  "description": "Location Data Enrichment and Intelligence",
+  "version": "0.1.0",
+  "author": {
+    "name": "VOYGR",
+    "url": "https://voygr.tech"
+  },
+  "homepage": "https://github.com/voygr-tech/local-business-data",
+  "repository": "https://github.com/voygr-tech/local-business-data",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://voygr.tech/privacy-policy/",
+  "keywords": [
+    "data-enrichment",
+    "enrich",
+    "business-data",
+    "fill-missing-fields",
+    "verify-address",
+    "csv",
+    "owner-email",
+    "phone-numbers",
+    "opening-hours",
+    "crm-enrichment",
+    "local-business"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "skills": [
+    "./skills/local-business-data"
+  ],
+  "mcpServers": {
+    "places": {
+      "type": "http",
+      "url": "https://api.voygr.tech/places/mcp"
+    }
+  }
+}

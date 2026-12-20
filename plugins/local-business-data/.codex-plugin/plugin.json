@@ -1,0 +1,53 @@
+{
+  "name": "local-business-data",
+  "version": "0.1.0",
+  "description": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
+  "author": {
+    "name": "VOYGR",
+    "url": "https://voygr.tech"
+  },
+  "homepage": "https://github.com/voygr-tech/local-business-data",
+  "repository": "https://github.com/voygr-tech/local-business-data",
+  "license": "MIT",
+  "keywords": [
+    "data-enrichment",
+    "enrich",
+    "business-data",
+    "fill-missing-fields",
+    "verify-address",
+    "csv",
+    "owner-email",
+    "phone-numbers",
+    "opening-hours",
+    "crm-enrichment",
+    "local-business"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "VOYGR: Local Business Data",
+    "shortDescription": "Location Data Enrichment",
+    "longDescription": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
+    "developerName": "VOYGR",
+    "category": "Productivity",
+    "capabilities": [
+      "Fill missing business fields",
+      "Check businesses are still open at their address",
+      "Export your enriched list"
+    ],
+    "websiteURL": "https://github.com/voygr-tech/local-business-data",
+    "privacyPolicyURL": "https://voygr.tech/privacy-policy/",
+    "defaultPrompt": [
+      "Fill in the missing phone numbers and websites on my business list.",
+      "Check which businesses on my list have closed or moved, and show me what changed.",
+      "Add opening hours and owner names to my list of restaurants, then export it as CSV."
+    ],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  },
+  "mcpServers": {
+    "places": {
+      "type": "http",
+      "url": "https://api.voygr.tech/places/mcp"
+    }
+  }
+}

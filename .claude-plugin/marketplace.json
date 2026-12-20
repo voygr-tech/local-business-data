@@ -1,0 +1,38 @@
+{
+  "name": "voygr-data",
+  "description": "VOYGR plugin for enriching your own list of businesses.",
+  "owner": {
+    "name": "VOYGR",
+    "url": "https://voygr.tech"
+  },
+  "plugins": [
+    {
+      "name": "local-business-data",
+      "displayName": "VOYGR: Local Business Data",
+      "source": "./plugins/local-business-data",
+      "description": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
+      "version": "0.1.0",
+      "author": {
+        "name": "VOYGR",
+        "url": "https://voygr.tech"
+      },
+      "homepage": "https://github.com/voygr-tech/local-business-data",
+      "repository": "https://github.com/voygr-tech/local-business-data",
+      "license": "MIT",
+      "keywords": [
+        "data-enrichment",
+        "enrich",
+        "business-data",
+        "fill-missing-fields",
+        "verify-address",
+        "csv",
+        "owner-email",
+        "phone-numbers",
+        "opening-hours",
+        "crm-enrichment",
+        "local-business"
+      ],
+      "category": "productivity"
+    }
+  ]
+}
