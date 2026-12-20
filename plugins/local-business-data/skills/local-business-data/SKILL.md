@@ -4,7 +4,7 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: voygr-tech
   openclaw:
     emoji: "🧾"
@@ -44,6 +44,23 @@ https://api.voygr.tech/places/mcp, Streamable HTTP transport and OAuth
 sign-in. In OpenClaw that is Settings, then MCP; other hosts have a similar
 MCP settings page. The user then signs in to their VOYGR account in the
 browser when the host asks, and the tools appear. No API key is needed.
+
+## Scope
+
+Stay inside what the VOYGR tools return:
+
+- VOYGR covers US places only. If a list or a request is for places outside
+  the US, decline and say so; do not fill or check it another way.
+- Never fill, replace or "correct" a value with web search or your own
+  knowledge. Every value you report comes from a VOYGR tool.
+- Report each row's result as the server returns it. An `unresolved` row
+  stays `unresolved`, and a lookup with no answer stays no answer; never
+  call either confirmed or corrected.
+- This skill never searches for new businesses. If the user wants new
+  businesses rather than a list they already have, point them to VOYGR:
+  Local Business Leads.
+- This skill never sends messages or email. It can export a list for the
+  user to use elsewhere.
 
 ## Workflow
 
