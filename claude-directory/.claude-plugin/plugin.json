@@ -1,7 +1,7 @@
 {
   "name": "local-business-data",
   "displayName": "VOYGR: Local Business Data",
-  "description": "Location Data Enrichment and Intelligence. Bring your own list of businesses: each row gets missing phones, websites, hours and owners, plus a flag if it closed or moved.",
+  "description": "Location Data Enrichment and Intelligence. Bring your own list or CSV of US businesses and fill in what's missing: phone numbers, websites, opening hours, owners and business emails. Check each address, flag businesses that closed or moved, and clean up CRM records from Salesforce, HubSpot or any spreadsheet before a campaign. You see every change before you export, and failed lookups are free. Public sources only; anyone listed can ask to be removed.",
   "version": "0.1.1",
   "author": {
     "name": "VOYGR",

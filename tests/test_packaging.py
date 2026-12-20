@@ -12,10 +12,13 @@ REPO_URL = "https://github.com/voygr-tech/local-business-data"
 DISPLAY_NAME = "VOYGR: Local Business Data"
 TAGLINE = "Location Data Enrichment and Intelligence"
 # The listing description in the Claude directory: the approved tagline first,
-# then 150-180 characters in all like PlaceCall's connector (Eng Lead,
-# VOYG-1438 01a291cf).
-DIRECTORY_TAGLINE = (TAGLINE + ". Bring your own list of businesses: each row gets missing "
-                     "phones, websites, hours and owners, plus a flag if it closed or moved.")
+# then the search terms people use. Top listings there use most of the
+# 500-character limit (Yarik, VOYG-1438 01a291f8).
+DIRECTORY_TAGLINE = (TAGLINE + ". Bring your own list or CSV of US businesses and fill in what's missing: phone numbers, "
+                     'websites, opening hours, owners and business emails. Check each address, flag businesses '
+                     'that closed or moved, and clean up CRM records from Salesforce, HubSpot or any spreadsheet '
+                     'before a campaign. You see every change before you export, and failed lookups are free. '
+                     'Public sources only; anyone listed can ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
 VERSION = "0.1.1"
 # Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
@@ -372,8 +375,12 @@ class TestClaudeDirectory(unittest.TestCase):
         directory = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(directory["description"], DIRECTORY_TAGLINE)
         self.assertTrue(DIRECTORY_TAGLINE.startswith(TAGLINE + ". "))
-        self.assertGreaterEqual(len(DIRECTORY_TAGLINE), 150)
-        self.assertLessEqual(len(DIRECTORY_TAGLINE), 180)
+        self.assertGreaterEqual(len(DIRECTORY_TAGLINE), 350)
+        self.assertLessEqual(len(DIRECTORY_TAGLINE), 500)
+        for word in ("CSV", "phone", "websites", "hours", "owners", "closed or moved",
+                     "CRM", "removed"):
+            with self.subTest(word=word):
+                self.assertIn(word.lower(), DIRECTORY_TAGLINE.lower())
 
     def test_listing_shows_the_approved_name(self):
         # The directory portal shows displayName, or "Local Business Data"
