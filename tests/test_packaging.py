@@ -22,12 +22,8 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
 VERSION = "0.1.1"
-# Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
-# "data enrichment" (no VOYGR listing ranked for any enrichment phrase).
-DESCRIPTION = ("Data enrichment for your own list of businesses: Local Business Data "
-               "checks each one, fills in missing phones, websites, hours and owners, "
-               "flags businesses that closed or moved, and shows every change before "
-               "you export.")
+# The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
+DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
             "verify-address", "csv", "owner-email", "phone-numbers", "opening-hours",
             "crm-enrichment", "local-business"]
