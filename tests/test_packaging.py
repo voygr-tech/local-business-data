@@ -10,9 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 MCP_URL = "https://api.voygr.tech/places/mcp"
 REPO_URL = "https://github.com/voygr-tech/local-business-data"
 DISPLAY_NAME = "VOYGR: Local Business Data"
-DIRECTORY_TAGLINE = "Location Data Enrichment and Intelligence"
+TAGLINE = "Location Data Enrichment and Intelligence"
+# The listing description in the Claude directory: the approved tagline first,
+# then 150-180 characters in all like PlaceCall's connector (Eng Lead,
+# VOYG-1438 01a291cf).
+DIRECTORY_TAGLINE = (TAGLINE + ". Bring your own list of businesses: each row gets missing "
+                     "phones, websites, hours and owners, plus a flag if it closed or moved.")
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 # Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
 # "data enrichment" (no VOYGR listing ranked for any enrichment phrase).
 DESCRIPTION = ("Data enrichment for your own list of businesses: Local Business Data "
@@ -366,7 +371,9 @@ class TestClaudeDirectory(unittest.TestCase):
     def test_listing_tagline(self):
         directory = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(directory["description"], DIRECTORY_TAGLINE)
-        self.assertLessEqual(len(DIRECTORY_TAGLINE), 200)
+        self.assertTrue(DIRECTORY_TAGLINE.startswith(TAGLINE + ". "))
+        self.assertGreaterEqual(len(DIRECTORY_TAGLINE), 150)
+        self.assertLessEqual(len(DIRECTORY_TAGLINE), 180)
 
     def test_listing_shows_the_approved_name(self):
         # The directory portal shows displayName, or "Local Business Data"

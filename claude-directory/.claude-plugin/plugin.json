@@ -1,8 +1,8 @@
 {
   "name": "local-business-data",
   "displayName": "VOYGR: Local Business Data",
-  "description": "Location Data Enrichment and Intelligence",
-  "version": "0.1.0",
+  "description": "Location Data Enrichment and Intelligence. Bring your own list of businesses: each row gets missing phones, websites, hours and owners, plus a flag if it closed or moved.",
+  "version": "0.1.1",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"

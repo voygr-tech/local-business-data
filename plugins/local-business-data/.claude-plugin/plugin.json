@@ -2,7 +2,7 @@
   "name": "local-business-data",
   "displayName": "VOYGR: Local Business Data",
   "description": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "VOYGR",
     "url": "https://voygr.tech"
