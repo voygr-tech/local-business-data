@@ -14,11 +14,12 @@ TAGLINE = "Location Data Enrichment and Intelligence"
 # The listing description in the Claude directory: the approved tagline first,
 # then the search terms people use. Top listings there use most of the
 # 500-character limit (Yarik, VOYG-1438 01a291f8).
-DIRECTORY_TAGLINE = (TAGLINE + ". Bring your own list or CSV of US businesses and fill in what's missing: phone numbers, "
-                     'websites, opening hours, owners and business emails. Check each address, flag businesses '
-                     'that closed or moved, and clean up CRM records from Salesforce, HubSpot or any spreadsheet '
-                     'before a campaign. You see every change before you export, and failed lookups are free. '
-                     'Public sources only; anyone listed can ask to be removed.')
+DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fill in what's missing: phone numbers, "
+                     'websites, opening hours, owners and business emails. Check each business is still open '
+                     'at its address and flag the ones that closed or moved. Add any attribute you need, like '
+                     'the booking or POS system it uses, delivery apps, seating capacity, or your own question '
+                     'in plain English. You see every change before you export to your CRM. Anyone listed can '
+                     'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
 VERSION = "0.1.1"
 # Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
@@ -378,7 +379,7 @@ class TestClaudeDirectory(unittest.TestCase):
         self.assertGreaterEqual(len(DIRECTORY_TAGLINE), 350)
         self.assertLessEqual(len(DIRECTORY_TAGLINE), 500)
         for word in ("CSV", "phone", "websites", "hours", "owners", "closed or moved",
-                     "CRM", "removed"):
+                     "CRM", "removed", "plain English", "POS"):
             with self.subTest(word=word):
                 self.assertIn(word.lower(), DIRECTORY_TAGLINE.lower())
 
