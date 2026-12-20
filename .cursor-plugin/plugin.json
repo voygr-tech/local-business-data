@@ -1,8 +1,8 @@
 {
   "name": "local-business-data",
   "displayName": "VOYGR: Local Business Data",
-  "version": "0.1.0",
-  "description": "Data enrichment for your own list of businesses: Local Business Data checks each one, fills in missing phones, websites, hours and owners, flags businesses that closed or moved, and shows every change before you export.",
+  "version": "0.1.1",
+  "description": "Location Data Enrichment and Intelligence. Bring your list or CSV of US businesses and fill in what's missing: phone numbers, websites, opening hours, owners and business emails. Check each business is still open at its address and flag the ones that closed or moved. Add any attribute you need, like the booking or POS system it uses, delivery apps, seating capacity, or your own question in plain English. You see every change before you export to your CRM. Anyone listed can ask to be removed.",
   "author": {
     "name": "VOYGR"
   },

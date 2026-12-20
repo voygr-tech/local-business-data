@@ -10,15 +10,20 @@ ROOT = Path(__file__).resolve().parents[1]
 MCP_URL = "https://api.voygr.tech/places/mcp"
 REPO_URL = "https://github.com/voygr-tech/local-business-data"
 DISPLAY_NAME = "VOYGR: Local Business Data"
-DIRECTORY_TAGLINE = "Location Data Enrichment and Intelligence"
+TAGLINE = "Location Data Enrichment and Intelligence"
+# The listing description in the Claude directory: the approved tagline first,
+# then the search terms people use. Top listings there use most of the
+# 500-character limit (Yarik, VOYG-1438 01a291f8).
+DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fill in what's missing: phone numbers, "
+                     'websites, opening hours, owners and business emails. Check each business is still open '
+                     'at its address and flag the ones that closed or moved. Add any attribute you need, like '
+                     'the booking or POS system it uses, delivery apps, seating capacity, or your own question '
+                     'in plain English. You see every change before you export to your CRM. Anyone listed can '
+                     'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.0"
-# Text 1 from VOYG-1438 comment 01a28fd3, opened with the study's search phrase
-# "data enrichment" (no VOYGR listing ranked for any enrichment phrase).
-DESCRIPTION = ("Data enrichment for your own list of businesses: Local Business Data "
-               "checks each one, fills in missing phones, websites, hours and owners, "
-               "flags businesses that closed or moved, and shows every change before "
-               "you export.")
+VERSION = "0.1.1"
+# The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
+DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
             "verify-address", "csv", "owner-email", "phone-numbers", "opening-hours",
             "crm-enrichment", "local-business"]
@@ -366,7 +371,13 @@ class TestClaudeDirectory(unittest.TestCase):
     def test_listing_tagline(self):
         directory = json.loads((DIRECTORY / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(directory["description"], DIRECTORY_TAGLINE)
-        self.assertLessEqual(len(DIRECTORY_TAGLINE), 200)
+        self.assertTrue(DIRECTORY_TAGLINE.startswith(TAGLINE + ". "))
+        self.assertGreaterEqual(len(DIRECTORY_TAGLINE), 350)
+        self.assertLessEqual(len(DIRECTORY_TAGLINE), 500)
+        for word in ("CSV", "phone", "websites", "hours", "owners", "closed or moved",
+                     "CRM", "removed", "plain English", "POS"):
+            with self.subTest(word=word):
+                self.assertIn(word.lower(), DIRECTORY_TAGLINE.lower())
 
     def test_listing_shows_the_approved_name(self):
         # The directory portal shows displayName, or "Local Business Data"
