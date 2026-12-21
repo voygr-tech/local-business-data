@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -543,8 +543,8 @@ class TestScope(unittest.TestCase):
         self.assertRegex(self.scope, r"(?i)as the server returns it")
         self.assertRegex(self.scope, r"(?i)no answer")
 
-    def test_never_searches_for_new_businesses(self):
-        self.assertRegex(self.scope, r"(?i)never search(es)? for new businesses")
+    def test_works_only_on_the_users_own_list(self):
+        self.assertRegex(self.scope, r"(?i)works only on (the user's|their) own list")
         self.assertIn("VOYGR: Local Business Leads", self.scope)
 
     def test_never_sends_messages(self):
@@ -553,6 +553,33 @@ class TestScope(unittest.TestCase):
     def test_directory_copy_has_the_same_scope(self):
         directory = (DIRECTORY / "skills/local-business-data/SKILL.md").read_text()
         self.assertEqual(section(directory, "## Scope"), section(SKILL.read_text(), "## Scope"))
+
+
+class TestDataToolSet(unittest.TestCase):
+    """Codex read the Scope and still ran a paid places_extend when asked to add
+    new dentists (DN2, Dec 21). The Scope names the tools the skill uses
+    instead (Eng Lead, VOYG-1438 01a29862)."""
+
+    WORKFLOW_TOOLS = {"places_upload_link", "places_upload", "places_lists", "places_fields",
+                      "places_rows", "places_fill", "places_check", "places_status",
+                      "places_export"}
+
+    def setUp(self):
+        self.scope = " ".join(section(SKILL.read_text(), "## Scope").split())
+
+    def test_scope_lists_exactly_the_workflow_tools(self):
+        listed = set(re.findall(r"`(places_[a-z_]+)`", self.scope))
+        self.assertEqual(listed, self.WORKFLOW_TOOLS)
+
+    def test_skill_uses_no_other_tool(self):
+        self.assertRegex(self.scope, r"(?i)uses no other VOYGR tool")
+        used = set(re.findall(r"`(places_[a-z_]+)`", SKILL.read_text()))
+        self.assertEqual(used, self.WORKFLOW_TOOLS)
+
+    def test_new_businesses_get_no_paid_call_even_when_asked(self):
+        self.assertRegex(self.scope, r"(?i)find or add businesses that are not on (their|the user's) list")
+        self.assertRegex(self.scope, r"(?i)call no paid tool, even when (the user )?asks? directly")
+        self.assertIn("VOYGR: Local Business Leads", self.scope)
 
 
 if __name__ == "__main__":
