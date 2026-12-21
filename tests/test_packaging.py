@@ -518,10 +518,6 @@ class TestChangeReport(unittest.TestCase):
         self.assertRegex(" ".join(SKILL.read_text().split()), r"(?i)never cite or invent a source")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestScope(unittest.TestCase):
     """The AI stays inside VOYGR's results (Eng Lead, VOYG-1438 01a295e3).
     Codex test runs on Dec 20 filled non-US lists from the web, called
@@ -557,3 +553,7 @@ class TestScope(unittest.TestCase):
     def test_directory_copy_has_the_same_scope(self):
         directory = (DIRECTORY / "skills/local-business-data/SKILL.md").read_text()
         self.assertEqual(section(directory, "## Scope"), section(SKILL.read_text(), "## Scope"))
+
+
+if __name__ == "__main__":
+    unittest.main()
