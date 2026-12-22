@@ -45,6 +45,8 @@ gemini extensions install https://github.com/voygr-tech/local-business-data
 
 ## Other clients
 
+Hermes 1.0.0 or later: `hermes plugins install voygr-tech/local-business-data/plugins/local-business-data --enable`, then [sign in to VOYGR](plugins/local-business-data/README.md#hermes).
+
 - **GitHub Copilot (CLI and VS Code):** `plugins/local-business-data/` is also an
   Agent Plugins package (`plugin.json`, `mcp.json`, `skills/`). In Copilot CLI:
   `copilot plugin install voygr-tech/local-business-data:plugins/local-business-data`.
