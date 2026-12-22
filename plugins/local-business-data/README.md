@@ -21,7 +21,7 @@ asks. If you have no account, create one at https://app.voygr.tech.
 
 > Check which businesses on my list have closed or moved.
 
-Claude reads your file, shows how it understood your columns, and asks before
+The assistant reads your file, shows how it understood your columns, and asks before
 it spends credits. The quote comes from VOYGR's server.
 
 ## Costs
@@ -57,6 +57,22 @@ recall copies that customers have already exported. See the
 When you fill fields, VOYGR sends the place and your field request to
 third-party AI models, which write the answers from the sources VOYGR finds.
 These models are currently run by Google.
+
+## Hermes
+
+Use Hermes 1.0.0 or later. Once you enable the plugin, run
+`hermes mcp login places` and sign in to VOYGR in your browser.
+
+If you use both Local Business Leads and Local Business Data, enable
+both before signing in. Run the login command once. You may see a
+duplicate server warning because both plugins share one `places` connection.
+
+When you upload a list, you share its rows with VOYGR. Hermes sends
+your requests to `api.voygr.tech`. Filling fields and checking businesses
+cost VOYGR credits.
+Hermes asks for approval even for free calls. Choose **Once** to review
+each call, or decline to stop it.
+
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).

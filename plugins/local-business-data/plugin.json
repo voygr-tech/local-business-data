@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "local-business-data",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Location Data Enrichment and Intelligence. Bring your list or CSV of US businesses and fill in what's missing: phone numbers, websites, opening hours, owners and business emails. Check each business is still open at its address and flag the ones that closed or moved. Add any attribute you need, like the booking or POS system it uses, delivery apps, seating capacity, or your own question in plain English. You see every change before you export to your CRM. Anyone listed can ask to be removed.",
   "author": {
     "name": "VOYGR",
@@ -22,5 +22,12 @@
     "opening-hours",
     "crm-enrichment",
     "local-business"
-  ]
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "places": { "trust": "untrusted" }
+      }
+    }
+  }
 }

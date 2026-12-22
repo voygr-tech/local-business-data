@@ -4,16 +4,16 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
   author: voygr-tech
-  openclaw:
-    emoji: "🧾"
-    homepage: https://github.com/voygr-tech/local-business-data
-    os:
-      - linux
-      - macos
-      - windows
-    tags: [data-enrichment, enrich, business-data, fill-missing-fields, verify-address, csv, crm-enrichment, local-business, owner-email, phone-numbers, opening-hours]
+clawdis:
+  emoji: "🧾"
+  homepage: https://github.com/voygr-tech/local-business-data
+  os:
+    - linux
+    - macos
+    - windows
+  tags: [data-enrichment, enrich, business-data, fill-missing-fields, verify-address, csv, crm-enrichment, local-business, owner-email, phone-numbers, opening-hours]
 ---
 
 # VOYGR: Local Business Data
