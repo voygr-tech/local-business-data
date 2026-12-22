@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -516,6 +516,43 @@ class TestChangeReport(unittest.TestCase):
         # Every list read carries Voygr's data notice: values are data, with
         # no source to cite.
         self.assertRegex(" ".join(SKILL.read_text().split()), r"(?i)never cite or invent a source")
+
+
+class TestScope(unittest.TestCase):
+    """The AI stays inside VOYGR's results (Eng Lead, VOYG-1438 01a295e3).
+    Codex test runs on Dec 20 filled non-US lists from the web, called
+    unresolved rows "corrected" and offered to search for new businesses."""
+
+    def setUp(self):
+        self.scope = " ".join(section(SKILL.read_text(), "## Scope").split())
+
+    def test_scope_comes_before_the_workflow(self):
+        text = SKILL.read_text()
+        self.assertLess(text.index("\n## Scope\n"), text.index("\n## Workflow\n"))
+
+    def test_us_only_declines_and_says_so(self):
+        self.assertRegex(self.scope, r"(?i)US places only")
+        self.assertRegex(self.scope, r"(?i)decline .*and say (so|why)")
+
+    def test_never_fills_from_web_search_or_own_knowledge(self):
+        self.assertRegex(self.scope, r"(?i)never fill, replace or \"?correct\"? a value .*web search")
+        self.assertRegex(self.scope, r"(?i)your own knowledge")
+
+    def test_reports_status_as_the_server_returns_it(self):
+        self.assertIn("`unresolved`", self.scope)
+        self.assertRegex(self.scope, r"(?i)as the server returns it")
+        self.assertRegex(self.scope, r"(?i)no answer")
+
+    def test_never_searches_for_new_businesses(self):
+        self.assertRegex(self.scope, r"(?i)never search(es)? for new businesses")
+        self.assertIn("VOYGR: Local Business Leads", self.scope)
+
+    def test_never_sends_messages(self):
+        self.assertRegex(self.scope, r"(?i)never send(s)? messages or email")
+
+    def test_directory_copy_has_the_same_scope(self):
+        directory = (DIRECTORY / "skills/local-business-data/SKILL.md").read_text()
+        self.assertEqual(section(directory, "## Scope"), section(SKILL.read_text(), "## Scope"))
 
 
 if __name__ == "__main__":
