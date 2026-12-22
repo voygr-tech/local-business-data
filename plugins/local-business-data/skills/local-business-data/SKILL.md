@@ -4,7 +4,7 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   author: voygr-tech
   openclaw:
     emoji: "🧾"
@@ -56,9 +56,13 @@ Stay inside what the VOYGR tools return:
 - Report each row's result as the server returns it. An `unresolved` row
   stays `unresolved`, and a lookup with no answer stays no answer; never
   call either confirmed or corrected.
-- This skill never searches for new businesses. If the user wants new
-  businesses rather than a list they already have, point them to VOYGR:
-  Local Business Leads.
+- This skill works only on the user's own list. It uses these VOYGR tools:
+  `places_upload_link`, `places_upload`, `places_lists`, `places_fields`,
+  `places_rows`, `places_fill`, `places_check`, `places_status` and
+  `places_export`. It uses no other VOYGR tool.
+- When the user asks to find or add businesses that are not on their list,
+  call no paid tool, even when the user asks directly. Say this skill only
+  works on their own list, and point them to VOYGR: Local Business Leads.
 - This skill never sends messages or email. It can export a list for the
   user to use elsewhere.
 
