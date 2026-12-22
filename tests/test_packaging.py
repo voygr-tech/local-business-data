@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -60,6 +60,20 @@ MANIFESTS = {
 
 
 class TestManifests(unittest.TestCase):
+    def test_hermes_skill_metadata_is_string_valued(self):
+        for key, value in frontmatter()["metadata"].items():
+            self.assertIsInstance(value, str, key)
+
+    def test_hermes_places(self):
+        servers = json.loads((PLUGIN / "mcp.json").read_text())["mcpServers"]
+        self.assertEqual(servers, {"places": {"type": "streamable-http", "url": "https://api.voygr.tech/places/mcp"}})
+        manifest = json.loads((PLUGIN / "plugin.json").read_text())
+        self.assertEqual(manifest.get("extensions", {}).get("com.nousresearch.hermes"),
+                         {"servers": {"places": {"trust": "untrusted"}}})
+        self.assertIn("hermes mcp login places", (PLUGIN / "README.md").read_text())
+        self.assertIn(f"plugins/{PLUGIN.name}/README.md#hermes", (ROOT / "README.md").read_text())
+        self.assertNotIn("Claude reads your file", (PLUGIN / "README.md").read_text())
+
     def test_claude_manifest(self):
         m = manifest()
         self.assertEqual(m["name"], "local-business-data")
@@ -239,7 +253,7 @@ class TestWorkflow(unittest.TestCase):
         self.assertIn("Use when", fm["description"])
         self.assertLessEqual(len(fm["description"]), 1024)
         self.assertEqual(fm["metadata"]["version"], VERSION)
-        oc = fm["metadata"]["openclaw"]
+        oc = fm["clawdis"]
         self.assertEqual(oc["homepage"], REPO_URL)
         for tag in ("data-enrichment", "enrich", "verify-address"):
             self.assertIn(tag, oc["tags"])
@@ -275,7 +289,7 @@ def flat(text):
 def directory_skill_from_main():
     """The main skill without the OpenClaw metadata and the ClawHub connect steps."""
     text = SKILL.read_text()
-    text = re.sub(r"\n  openclaw:\n(?:    .*\n)+", "\n", text)
+    text = re.sub(r"\nclawdis:\n(?:  .*\n)+", "\n", text)
     return re.sub(r"## Connect without the plugin\n.*?(?=## )", "", text, flags=re.S)
 
 
