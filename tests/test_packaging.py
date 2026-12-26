@@ -236,9 +236,12 @@ class TestWorkflow(unittest.TestCase):
                 spend = flat(section(path.read_text(), "## Spending credits"))
                 self.assertNotRegex(spend, r"(?i)work out an estimate or a price yourself")
                 self.assertRegex(spend, r'(?i)work out an "up to N credits" price from `places_fields`')
+                # Greptile, PR #7: an empty_only fill is priced on the empty
+                # rows, and an approved higher quote still gets its token call.
+                self.assertRegex(spend, r"(?i)for an `empty_only` fill, that is each field's empty rows")
                 self.assertLess(spend.index("ask for approval once"), spend.index("without `confirm_token`"))
-                self.assertRegex(spend, r"(?i)if the quote is no higher than the approved price")
-                self.assertRegex(spend, r"(?i)if it is higher, show the new quote word for word and ask again")
+                self.assertRegex(spend, r"(?i)if the quote is higher than the approved price, show the new quote word for word and ask again")
+                self.assertLess(spend.index("ask again"), spend.index("Once the user has approved a price at least as high as the quote, call again"))
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
