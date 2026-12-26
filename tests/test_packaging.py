@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -225,7 +225,20 @@ class TestWorkflow(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item, self.spend)
         self.assertRegex(self.spend, r"(?i)declin|says no")
-        self.assertRegex(self.spend, r"(?i)never .*(estimate|quote) .*yourself|never work out")
+
+    def test_paid_calls_are_priced_first_from_the_free_tools(self):
+        # poi_enrichment#1897: a permission box shown before any price was
+        # denied. One approval on a price from places_fields comes before the
+        # first paid call; the server's quote runs it unless it is higher
+        # (Eng Lead, VOYG-1515 01a2b36f).
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                spend = flat(section(path.read_text(), "## Spending credits"))
+                self.assertNotRegex(spend, r"(?i)work out an estimate or a price yourself")
+                self.assertRegex(spend, r'(?i)work out an "up to N credits" price from `places_fields`')
+                self.assertLess(spend.index("ask for approval once"), spend.index("without `confirm_token`"))
+                self.assertRegex(spend, r"(?i)if the quote is no higher than the approved price")
+                self.assertRegex(spend, r"(?i)if it is higher, show the new quote word for word and ask again")
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
@@ -261,7 +274,8 @@ class TestWorkflow(unittest.TestCase):
             self.assertNotIn(field, oc)
 
     def test_skill_has_no_credit_numbers(self):
-        # Prices come only from the server's quote (design fix 3).
+        # No fixed prices in the text (design fix 3): they come from the
+        # free tools and the server's quote.
         for name in ("## Spending credits", "## Workflow"):
             self.assertIsNone(re.search(r"\b\d+ credits?\b", section(self.text, name)))
 
