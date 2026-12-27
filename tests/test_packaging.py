@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.2"
+VERSION = "0.1.5"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -60,6 +60,20 @@ MANIFESTS = {
 
 
 class TestManifests(unittest.TestCase):
+    def test_hermes_skill_metadata_is_string_valued(self):
+        for key, value in frontmatter()["metadata"].items():
+            self.assertIsInstance(value, str, key)
+
+    def test_hermes_places(self):
+        servers = json.loads((PLUGIN / "mcp.json").read_text())["mcpServers"]
+        self.assertEqual(servers, {"places": {"type": "streamable-http", "url": "https://api.voygr.tech/places/mcp"}})
+        manifest = json.loads((PLUGIN / "plugin.json").read_text())
+        self.assertEqual(manifest.get("extensions", {}).get("com.nousresearch.hermes"),
+                         {"servers": {"places": {"trust": "untrusted"}}})
+        self.assertIn("hermes mcp login places", (PLUGIN / "README.md").read_text())
+        self.assertIn(f"plugins/{PLUGIN.name}/README.md#hermes", (ROOT / "README.md").read_text())
+        self.assertNotIn("Claude reads your file", (PLUGIN / "README.md").read_text())
+
     def test_claude_manifest(self):
         m = manifest()
         self.assertEqual(m["name"], "local-business-data")
@@ -211,7 +225,23 @@ class TestWorkflow(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item, self.spend)
         self.assertRegex(self.spend, r"(?i)declin|says no")
-        self.assertRegex(self.spend, r"(?i)never .*(estimate|quote) .*yourself|never work out")
+
+    def test_paid_calls_are_priced_first_from_the_free_tools(self):
+        # poi_enrichment#1897: a permission box shown before any price was
+        # denied. One approval on a price from places_fields comes before the
+        # first paid call; the server's quote runs it unless it is higher
+        # (Eng Lead, VOYG-1515 01a2b36f).
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                spend = flat(section(path.read_text(), "## Spending credits"))
+                self.assertNotRegex(spend, r"(?i)work out an estimate or a price yourself")
+                self.assertRegex(spend, r'(?i)work out an "up to N credits" price from `places_fields`')
+                # Greptile, PR #7: an empty_only fill is priced on the empty
+                # rows, and an approved higher quote still gets its token call.
+                self.assertRegex(spend, r"(?i)for an `empty_only` fill, that is each field's empty rows")
+                self.assertLess(spend.index("ask for approval once"), spend.index("without `confirm_token`"))
+                self.assertRegex(spend, r"(?i)if the quote is higher than the approved price, show the new quote word for word and ask again")
+                self.assertLess(spend.index("ask again"), spend.index("Once the user has approved a price at least as high as the quote, call again"))
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
@@ -239,7 +269,7 @@ class TestWorkflow(unittest.TestCase):
         self.assertIn("Use when", fm["description"])
         self.assertLessEqual(len(fm["description"]), 1024)
         self.assertEqual(fm["metadata"]["version"], VERSION)
-        oc = fm["metadata"]["openclaw"]
+        oc = fm["clawdis"]
         self.assertEqual(oc["homepage"], REPO_URL)
         for tag in ("data-enrichment", "enrich", "verify-address"):
             self.assertIn(tag, oc["tags"])
@@ -247,7 +277,8 @@ class TestWorkflow(unittest.TestCase):
             self.assertNotIn(field, oc)
 
     def test_skill_has_no_credit_numbers(self):
-        # Prices come only from the server's quote (design fix 3).
+        # No fixed prices in the text (design fix 3): they come from the
+        # free tools and the server's quote.
         for name in ("## Spending credits", "## Workflow"):
             self.assertIsNone(re.search(r"\b\d+ credits?\b", section(self.text, name)))
 
@@ -275,7 +306,7 @@ def flat(text):
 def directory_skill_from_main():
     """The main skill without the OpenClaw metadata and the ClawHub connect steps."""
     text = SKILL.read_text()
-    text = re.sub(r"\n  openclaw:\n(?:    .*\n)+", "\n", text)
+    text = re.sub(r"\nclawdis:\n(?:  .*\n)+", "\n", text)
     return re.sub(r"## Connect without the plugin\n.*?(?=## )", "", text, flags=re.S)
 
 
@@ -543,8 +574,8 @@ class TestScope(unittest.TestCase):
         self.assertRegex(self.scope, r"(?i)as the server returns it")
         self.assertRegex(self.scope, r"(?i)no answer")
 
-    def test_never_searches_for_new_businesses(self):
-        self.assertRegex(self.scope, r"(?i)never search(es)? for new businesses")
+    def test_works_only_on_the_users_own_list(self):
+        self.assertRegex(self.scope, r"(?i)works only on (the user's|their) own list")
         self.assertIn("VOYGR: Local Business Leads", self.scope)
 
     def test_never_sends_messages(self):
@@ -553,6 +584,33 @@ class TestScope(unittest.TestCase):
     def test_directory_copy_has_the_same_scope(self):
         directory = (DIRECTORY / "skills/local-business-data/SKILL.md").read_text()
         self.assertEqual(section(directory, "## Scope"), section(SKILL.read_text(), "## Scope"))
+
+
+class TestDataToolSet(unittest.TestCase):
+    """Codex read the Scope and still ran a paid places_extend when asked to add
+    new dentists (DN2, Dec 21). The Scope names the tools the skill uses
+    instead (Eng Lead, VOYG-1438 01a29862)."""
+
+    WORKFLOW_TOOLS = {"places_upload_link", "places_upload", "places_lists", "places_fields",
+                      "places_rows", "places_fill", "places_check", "places_status",
+                      "places_export"}
+
+    def setUp(self):
+        self.scope = " ".join(section(SKILL.read_text(), "## Scope").split())
+
+    def test_scope_lists_exactly_the_workflow_tools(self):
+        listed = set(re.findall(r"`(places_[a-z_]+)`", self.scope))
+        self.assertEqual(listed, self.WORKFLOW_TOOLS)
+
+    def test_skill_uses_no_other_tool(self):
+        self.assertRegex(self.scope, r"(?i)uses no other VOYGR tool")
+        used = set(re.findall(r"`(places_[a-z_]+)`", SKILL.read_text()))
+        self.assertEqual(used, self.WORKFLOW_TOOLS)
+
+    def test_new_businesses_get_no_paid_call_even_when_asked(self):
+        self.assertRegex(self.scope, r"(?i)find or add businesses that are not on (their|the user's) list")
+        self.assertRegex(self.scope, r"(?i)call no paid tool, even when (the user )?asks? directly")
+        self.assertIn("VOYGR: Local Business Leads", self.scope)
 
 
 if __name__ == "__main__":
