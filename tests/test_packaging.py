@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -611,6 +611,21 @@ class TestDataToolSet(unittest.TestCase):
         self.assertRegex(self.scope, r"(?i)find or add businesses that are not on (their|the user's) list")
         self.assertRegex(self.scope, r"(?i)call no paid tool, even when (the user )?asks? directly")
         self.assertIn("VOYGR: Local Business Leads", self.scope)
+
+
+class TestUploadNotice(unittest.TestCase):
+    """ClawHub's scan flagged that an upload sends the user's list to VOYGR
+    without saying so first (Eng Lead, VOYG-1438 01a2b69a)."""
+
+    NOTICE = ("Before any upload, tell the user the list goes to VOYGR's service, "
+              "and offer to leave out columns the job doesn't need.")
+
+    def test_notice_comes_before_the_first_upload_tool(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                workflow = " ".join(section(path.read_text(), "## Workflow").split())
+                self.assertEqual(workflow.count(self.NOTICE), 1)
+                self.assertLess(workflow.index(self.NOTICE), workflow.index("`places_upload"))
 
 
 if __name__ == "__main__":

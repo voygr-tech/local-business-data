@@ -4,7 +4,7 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
   author: voygr-tech
 ---
 
@@ -50,7 +50,9 @@ Stay inside what the VOYGR tools return:
 
 ## Workflow
 
-1. **Load the list.** For a small table pasted in the chat, call
+1. **Load the list.** Before any upload, tell the user the list goes to VOYGR's service,
+   and offer to leave out columns the job doesn't need.
+   For a small table pasted in the chat, call
    `places_upload` with a `name` and the CSV text, header row first. For a
    file, or anything over about 1 MB, call `places_upload_link` and give the
    user the link: they drop the file into the VOYGR app themselves. When they
