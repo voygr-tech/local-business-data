@@ -653,9 +653,10 @@ class TestUploadNotice(unittest.TestCase):
         # so the job is agreed first (local-business-leads#17), and what it
         # needs never overrides a refusal (local-business-data#8).
         rules = ("If they haven't said what they want filled or checked, ask that first. "
-                 "Explain that the job needs the name and address columns and any column they want "
-                 "filled or checked, even if it is partly empty: without it, rows that already have "
-                 "a value count as empty and can cost credits. Never send a column they refused: "
+                 "Explain that the job needs the name and address columns and any column already in "
+                 "the list that they want filled or checked, even if it is partly empty: without it, "
+                 "rows that already have a value count as empty and can cost credits. VOYGR adds the "
+                 "column for a requested field the list doesn't have. Never send a column they refused: "
                  "if the job needs it, say so and wait for their decision.")
         for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
             with self.subTest(path=str(path.relative_to(ROOT))):
