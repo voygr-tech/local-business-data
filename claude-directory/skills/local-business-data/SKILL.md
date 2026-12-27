@@ -52,9 +52,12 @@ Stay inside what the VOYGR tools return:
 
 1. **Load the list.** Before any upload, tell the user the list goes to VOYGR's service,
    and offer to leave out columns the job doesn't need.
-   Keep the name and address columns, and any column they want filled or checked, even
-   if it is partly empty: without it, rows that already have a value count as
-   empty and can cost credits.
+   If they haven't said what they want filled or checked, ask that first.
+   Explain that the job needs the name and address columns and any column they
+   want filled or checked, even if it is partly empty: without it, rows that
+   already have a value count as empty and can cost credits. Never send a
+   column they refused: if the job needs it, say so and wait for their
+   decision.
    For a small table pasted in the chat, wait for the answer, then call
    `places_upload` with a `name` and the CSV text of only the columns the
    user agreed to, header row first. If they have already seen this notice

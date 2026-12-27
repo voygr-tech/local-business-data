@@ -647,16 +647,22 @@ class TestUploadNotice(unittest.TestCase):
                                  r"(?i)if they leave columns out, ask them to remove those columns "
                                  r"from the file before they upload it")
 
-    def test_columns_to_fill_are_kept(self):
-        # Greptile P1, local-business-data#8: without a partly filled column,
-        # an empty_only fill prices the rows that already have a value.
+    def test_the_user_decides_which_columns_go(self):
+        # Greptile P1s: without a partly filled column, an empty_only fill
+        # prices the rows that already have a value (local-business-data#8);
+        # so the job is agreed first (local-business-leads#17), and what it
+        # needs never overrides a refusal (local-business-data#8).
+        rules = ("If they haven't said what they want filled or checked, ask that first. "
+                 "Explain that the job needs the name and address columns and any column they want "
+                 "filled or checked, even if it is partly empty: without it, rows that already have "
+                 "a value count as empty and can cost credits. Never send a column they refused: "
+                 "if the job needs it, say so and wait for their decision.")
         for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
             with self.subTest(path=str(path.relative_to(ROOT))):
                 w = self.workflow(path)
-                keep = w.index("any column they want filled or checked, even if it is partly empty: "
-                               "without it, rows that already have a value count as empty and can cost credits.")
-                self.assertRegex(w[:keep], r"(?i)keep the name and address columns[^.]*$")
-                self.assertLess(keep, w.index("`places_upload"))
+                self.assertIn(self.NOTICE + " " + rules, w)
+                self.assertLess(w.index(rules), w.index("`places_upload"))
+                self.assertNotRegex(w, r"(?i)(^|[.] |always )keep the name and address")
 
 
 if __name__ == "__main__":
