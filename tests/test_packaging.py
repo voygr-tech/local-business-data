@@ -627,6 +627,26 @@ class TestUploadNotice(unittest.TestCase):
                 self.assertEqual(workflow.count(self.NOTICE), 1)
                 self.assertLess(workflow.index(self.NOTICE), workflow.index("`places_upload"))
 
+    def workflow(self, path):
+        return " ".join(section(path.read_text(), "## Workflow").split())
+
+    # Greptile P1: an offer to drop columns means nothing if the table has
+    # already gone (Eng Lead, VOYG-1438 01a2b6a7).
+    def test_a_pasted_table_waits_for_the_answer(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                w = self.workflow(path)
+                self.assertIn("wait for the answer, then call `places_upload` with a `name` and the "
+                              "CSV text of only the columns the user agreed to", w)
+                self.assertIn("If they have already seen this notice and said what to send, don't ask again.", w)
+
+    def test_dropped_columns_leave_the_file_before_the_upload(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertRegex(self.workflow(path),
+                                 r"(?i)if they leave columns out, ask them to remove those columns "
+                                 r"from the file before they upload it")
+
 
 if __name__ == "__main__":
     unittest.main()

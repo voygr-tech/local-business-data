@@ -70,10 +70,14 @@ Stay inside what the VOYGR tools return:
 
 1. **Load the list.** Before any upload, tell the user the list goes to VOYGR's service,
    and offer to leave out columns the job doesn't need.
-   For a small table pasted in the chat, call
-   `places_upload` with a `name` and the CSV text, header row first. For a
+   For a small table pasted in the chat, wait for the answer, then call
+   `places_upload` with a `name` and the CSV text of only the columns the
+   user agreed to, header row first. If they have already seen this notice
+   and said what to send, don't ask again. For a
    file, or anything over about 1 MB, call `places_upload_link` and give the
-   user the link: they drop the file into the VOYGR app themselves. When they
+   user the link: they drop the file into the VOYGR app themselves. If they
+   leave columns out, ask them to remove those columns from the file before
+   they upload it. When they
    say it is done, call `places_lists`; the new list comes first.
 2. **Check the columns.** Read the `upload_report` (rows accepted and
    rejected, the most common rejection reasons and the column notes) and show
