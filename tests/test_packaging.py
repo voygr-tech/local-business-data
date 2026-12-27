@@ -647,6 +647,17 @@ class TestUploadNotice(unittest.TestCase):
                                  r"(?i)if they leave columns out, ask them to remove those columns "
                                  r"from the file before they upload it")
 
+    def test_columns_to_fill_are_kept(self):
+        # Greptile P1, local-business-data#8: without a partly filled column,
+        # an empty_only fill prices the rows that already have a value.
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                w = self.workflow(path)
+                keep = w.index("any column they want filled or checked, even if it is partly empty: "
+                               "without it, rows that already have a value count as empty and can cost credits.")
+                self.assertRegex(w[:keep], r"(?i)keep the name and address columns[^.]*$")
+                self.assertLess(keep, w.index("`places_upload"))
+
 
 if __name__ == "__main__":
     unittest.main()
