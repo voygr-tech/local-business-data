@@ -4,7 +4,7 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
   author: voygr-tech
 ---
 
@@ -50,10 +50,23 @@ Stay inside what the VOYGR tools return:
 
 ## Workflow
 
-1. **Load the list.** For a small table pasted in the chat, call
-   `places_upload` with a `name` and the CSV text, header row first. For a
+1. **Load the list.** Before any upload, tell the user the list goes to VOYGR's service,
+   and offer to leave out columns the job doesn't need.
+   If they haven't said what they want filled or checked, ask that first.
+   Explain that the job needs the name and address columns and any column
+   already in the list that they want filled or checked, even if it is partly
+   empty: without it, rows that already have a value count as empty and can
+   cost credits. VOYGR adds the column for a requested field the list doesn't
+   have. Never send a column they refused: if the job needs it, say so and
+   wait for their decision.
+   For a small table pasted in the chat, wait for the answer, then call
+   `places_upload` with a `name` and the CSV text of only the columns the
+   user agreed to, header row first. If they have already seen this notice
+   and said what to send, don't ask again. For a
    file, or anything over about 1 MB, call `places_upload_link` and give the
-   user the link: they drop the file into the VOYGR app themselves. When they
+   user the link: they drop the file into the VOYGR app themselves. If they
+   leave columns out, ask them to remove those columns from the file before
+   they upload it. When they
    say it is done, call `places_lists`; the new list comes first.
 2. **Check the columns.** Read the `upload_report` (rows accepted and
    rejected, the most common rejection reasons and the column notes) and show

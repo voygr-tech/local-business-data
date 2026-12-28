@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -611,6 +611,59 @@ class TestDataToolSet(unittest.TestCase):
         self.assertRegex(self.scope, r"(?i)find or add businesses that are not on (their|the user's) list")
         self.assertRegex(self.scope, r"(?i)call no paid tool, even when (the user )?asks? directly")
         self.assertIn("VOYGR: Local Business Leads", self.scope)
+
+
+class TestUploadNotice(unittest.TestCase):
+    """ClawHub's scan flagged that an upload sends the user's list to VOYGR
+    without saying so first (Eng Lead, VOYG-1438 01a2b69a)."""
+
+    NOTICE = ("Before any upload, tell the user the list goes to VOYGR's service, "
+              "and offer to leave out columns the job doesn't need.")
+
+    def test_notice_comes_before_the_first_upload_tool(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                workflow = " ".join(section(path.read_text(), "## Workflow").split())
+                self.assertEqual(workflow.count(self.NOTICE), 1)
+                self.assertLess(workflow.index(self.NOTICE), workflow.index("`places_upload"))
+
+    def workflow(self, path):
+        return " ".join(section(path.read_text(), "## Workflow").split())
+
+    # Greptile P1: an offer to drop columns means nothing if the table has
+    # already gone (Eng Lead, VOYG-1438 01a2b6a7).
+    def test_a_pasted_table_waits_for_the_answer(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                w = self.workflow(path)
+                self.assertIn("wait for the answer, then call `places_upload` with a `name` and the "
+                              "CSV text of only the columns the user agreed to", w)
+                self.assertIn("If they have already seen this notice and said what to send, don't ask again.", w)
+
+    def test_dropped_columns_leave_the_file_before_the_upload(self):
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertRegex(self.workflow(path),
+                                 r"(?i)if they leave columns out, ask them to remove those columns "
+                                 r"from the file before they upload it")
+
+    def test_the_user_decides_which_columns_go(self):
+        # Greptile P1s: without a partly filled column, an empty_only fill
+        # prices the rows that already have a value (local-business-data#8);
+        # so the job is agreed first (local-business-leads#17), and what it
+        # needs never overrides a refusal (local-business-data#8).
+        rules = ("If they haven't said what they want filled or checked, ask that first. "
+                 "Explain that the job needs the name and address columns and any column already in "
+                 "the list that they want filled or checked, even if it is partly empty: without it, "
+                 "rows that already have a value count as empty and can cost credits. VOYGR adds the "
+                 "column for a requested field the list doesn't have. Never send a column they refused: "
+                 "if the job needs it, say so and wait for their decision.")
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                w = self.workflow(path)
+                self.assertIn(self.NOTICE + " " + rules, w)
+                self.assertLess(w.index(rules), w.index("`places_upload"))
+                self.assertNotRegex(w, r"(?i)(^|[.] |always )keep the name and address")
 
 
 if __name__ == "__main__":
