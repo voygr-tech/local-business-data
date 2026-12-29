@@ -72,8 +72,8 @@ The skill uses only list tools. It never searches for new businesses.
 | Load your list | `places_upload` (pasted table) or `places_upload_link` (file), then `places_lists` | free |
 | Check how your columns were read | `places_rows` | free |
 | Choose the fields | `places_fields` | free |
-| Fill empty cells | `places_fill` with `rows="empty_only"` | credits, after you agree to the server's quote |
-| Check each business | `places_check` | credits, after you agree to the server's quote |
+| Fill empty cells | `places_fill` with `rows="empty_only"` | credits, after you agree to the price |
+| Check each business | `places_check` | credits, after you agree to the price |
 | Follow a run, show what changed | `places_status`, `places_rows` | free |
 | Export | `places_export` | free |
 

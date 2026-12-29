@@ -22,13 +22,14 @@ asks. If you have no account, you can create one when you sign in.
 > Check which businesses on my list have closed or moved.
 
 Claude reads your file, shows how it understood your columns, and asks before
-it spends credits. The quote comes from VOYGR's server.
+it spends credits. The prices come from VOYGR's server, and it won't start a run
+above the price you agreed to.
 
 ## Costs
 
 - Uploading a list, reading rows and exporting are free.
-- Filling fields and checking businesses cost credits. Each run shows the
-  server's quote first and starts only after you agree.
+- Filling fields and checking businesses cost credits. Each run shows its
+  price first and starts only after you agree.
 - Only empty cells are filled unless you ask to replace values.
 - A completed lookup can be charged even when it finds no answer. Failed
   lookups are free.
