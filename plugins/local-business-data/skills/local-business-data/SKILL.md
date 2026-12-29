@@ -4,7 +4,7 @@ description: Enrich your own list of businesses with data enrichment from VOYGR.
 license: MIT
 compatibility: Uses the VOYGR places MCP tools that this plugin connects, after browser sign-in. US places only.
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
   author: voygr-tech
 clawdis:
   emoji: "🧾"
@@ -172,14 +172,13 @@ whatever it costs, with a price:
    `empty_only` fill, that is each field's empty rows (the counts from step
    6); for a new field or a check, every row the call targets. Show it with
    the row count and fields, and ask for approval once.
-2. Call `places_fill` or `places_check` without `confirm_token`. Nothing is
-   spent: the server answers `needs_confirmation` with its exact quote.
-3. If the quote is higher than the approved price, show the new quote
-   word for word and ask again; never round or restate the server's numbers.
-4. Once the user has approved a price at least as high as the quote, call
-   again with the same arguments and the `confirm_token` from that answer.
-5. If the user declines or says no, stop. Do not send the token, and leave
-   the list as it is. If the server asks again, ask the user again.
+2. Call `places_fill` or `places_check` with `max_credits` set to the
+   approved price. The run starts if the exact quote is no higher.
+3. If it answers `needs_confirmation`, the quote is higher and nothing was
+   spent. Show the new quote word for word and ask again; never round or
+   restate the server's numbers.
+4. If the user declines or says no, stop and leave the list as it is. If the
+   server asks again, ask the user again.
 
 Reading rows, uploads and exports are free.
 

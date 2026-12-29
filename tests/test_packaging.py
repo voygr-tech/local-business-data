@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.6"
+VERSION = "0.1.7"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -220,7 +220,7 @@ class TestWorkflow(unittest.TestCase):
         self.assertNotIn('places_check` with `rows="empty_only"', self.workflow)
 
     def test_paid_calls_confirm_with_server_quote(self):
-        for item in ("needs_confirmation", "confirm_token", "word for word",
+        for item in ("needs_confirmation", "max_credits", "word for word",
                      "places_fill", "places_check"):
             with self.subTest(item=item):
                 self.assertIn(item, self.spend)
@@ -236,12 +236,27 @@ class TestWorkflow(unittest.TestCase):
                 spend = flat(section(path.read_text(), "## Spending credits"))
                 self.assertNotRegex(spend, r"(?i)work out an estimate or a price yourself")
                 self.assertRegex(spend, r'(?i)work out an "up to N credits" price from `places_fields`')
-                # Greptile, PR #7: an empty_only fill is priced on the empty
-                # rows, and an approved higher quote still gets its token call.
+                # Greptile, PR #7: an empty_only fill is priced on the empty rows.
                 self.assertRegex(spend, r"(?i)for an `empty_only` fill, that is each field's empty rows")
-                self.assertLess(spend.index("ask for approval once"), spend.index("without `confirm_token`"))
-                self.assertRegex(spend, r"(?i)if the quote is higher than the approved price, show the new quote word for word and ask again")
-                self.assertLess(spend.index("ask again"), spend.index("Once the user has approved a price at least as high as the quote, call again"))
+                self.assertIn("ask for approval once", spend)
+
+    def test_one_paid_call_carries_the_approved_price(self):
+        # poi_enrichment#1897 and #1997: a first call for a quote and a second
+        # one with its token showed two permission boxes, one of them with the
+        # code. The approved price now goes in the only call (Eng Lead,
+        # VOYG-1515 01a2c13f).
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                spend = flat(section(path.read_text(), "## Spending credits"))
+                call = ("Call `places_fill` or `places_check` with `max_credits` set to the approved price. "
+                        "The run starts if the exact quote is no higher.")
+                self.assertIn(call, spend)
+                self.assertLess(spend.index("ask for approval once"), spend.index(call))
+                self.assertIn("If it answers `needs_confirmation`, the quote is higher and nothing was spent. "
+                              "Show the new quote word for word and ask again; never round or restate the server's numbers.", spend)
+                self.assertIn("If the user declines or says no, stop and leave the list as it is. "
+                              "If the server asks again, ask the user again.", spend)
+                self.assertNotIn("confirm_token", path.read_text())
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
