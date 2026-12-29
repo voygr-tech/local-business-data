@@ -364,6 +364,21 @@ class TestReadmes(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item, self.plugin)
 
+    def test_readmes_describe_the_price_the_user_agrees_to(self):
+        # Since 0.1.7 the user agrees to a price and the server only refuses
+        # more, so no page may promise the server's quote first (Eng Lead,
+        # VOYG-1515 01a2c14d).
+        self.assertEqual(self.root.count("| credits, after you agree to the price |"), 2)
+        for path in (PLUGIN / "README.md", DIRECTORY / "README.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                text = flat(path.read_text())
+                self.assertIn("The prices come from VOYGR's server, and it won't start a run "
+                              "above the price you agreed to.", text)
+                self.assertIn("Each run shows its price first and starts only after you agree.", text)
+        for path in (ROOT / "README.md", PLUGIN / "README.md", DIRECTORY / "README.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertNotIn("quote", path.read_text().lower())
+
     def test_readmes_have_no_credit_numbers(self):
         for text in (self.root, self.plugin):
             self.assertIsNone(re.search(r"\b\d+ credits?\b", text))
