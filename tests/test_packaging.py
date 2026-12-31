@@ -261,12 +261,13 @@ class TestWorkflow(unittest.TestCase):
     def test_a_csv_is_made_only_when_the_user_asks_for_it(self):
         # poi_enrichment#2288: an unconditional "call `places_export`" makes
         # ChatGPT create a file, and show a box for it, that nobody asked for.
-        # A yes to the offer counts as asking (Eng Lead, VOYG-1515 01a2cc08).
+        # A yes to the offer counts as asking, and someone who asked already
+        # isn't offered it again (Eng Lead, VOYG-1515 01a2cc08 and 01a2cc10).
         for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
             with self.subTest(path=str(path.relative_to(ROOT))):
-                self.assertIn("7. **Export.** Offer a CSV file in words. After the user asks for one or "
-                              "says yes, call `places_export` with the `list_id` for a CSV link (it works "
-                              "for 10 minutes).", flat(path.read_text()))
+                self.assertIn("7. **Export.** If the user hasn't asked for a CSV file, offer one in words. "
+                              "Once the user has asked or says yes, call `places_export` with the `list_id` "
+                              "for a CSV link (it works for 10 minutes).", flat(path.read_text()))
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
