@@ -21,7 +21,7 @@ DIRECTORY_TAGLINE = (TAGLINE + ". Bring your list or CSV of US businesses and fi
                      'in plain English. You see every change before you export to your CRM. Anyone listed can '
                      'ask to be removed.')
 SHORT_DESCRIPTION = "Location Data Enrichment"
-VERSION = "0.1.7"
+VERSION = "0.1.9"
 # The same text as the Claude directory copy (Eng Lead, VOYG-1438 01a29276).
 DESCRIPTION = DIRECTORY_TAGLINE
 KEYWORDS = ["data-enrichment", "enrich", "business-data", "fill-missing-fields",
@@ -257,6 +257,17 @@ class TestWorkflow(unittest.TestCase):
                 self.assertIn("If the user declines or says no, stop and leave the list as it is. "
                               "If the server asks again, ask the user again.", spend)
                 self.assertNotIn("confirm_token", path.read_text())
+
+    def test_a_csv_is_made_only_when_the_user_asks_for_it(self):
+        # poi_enrichment#2288: an unconditional "call `places_export`" makes
+        # ChatGPT create a file, and show a box for it, that nobody asked for.
+        # A yes to the offer counts as asking, and someone who asked already
+        # isn't offered it again (Eng Lead, VOYG-1515 01a2cc08 and 01a2cc10).
+        for path in (SKILL, DIRECTORY / "skills/local-business-data/SKILL.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIn("7. **Export.** If the user hasn't asked for a CSV file, offer one in words. "
+                              "Once the user has asked or says yes, call `places_export` with the `list_id` "
+                              "for a CSV link (it works for 10 minutes).", flat(path.read_text()))
 
     def test_column_mapping_before_paid_calls(self):
         self.assertLess(self.workflow.index("upload_report"), self.workflow.index("places_fill"))
